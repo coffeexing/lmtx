@@ -285,8 +285,7 @@ const stats = computed(() => ({
 <style scoped>
 .alert-dashboard {
   padding: 0;
-  background: linear-gradient(180deg, #fef2f2 0%, #fff7ed 50%, #fff 100%);
-  min-height: calc(100vh - 120px);
+  min-height: 100vh;
 }
 
 /* Hero Section - Ocean Style */

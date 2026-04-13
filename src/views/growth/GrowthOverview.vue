@@ -283,8 +283,7 @@ export default {
 <style scoped>
 .growth-overview {
   padding: 0;
-  background: linear-gradient(180deg, #ecfccb 0%, #fefce8 50%, #fff 100%);
-  min-height: calc(100vh - 120px);
+  min-height: 100vh;
 }
 
 /* Hero Section - Ocean Style */

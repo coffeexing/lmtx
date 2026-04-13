@@ -8,8 +8,8 @@ export function getOceanStations() {
   return [
     {
       id: 'station-001',
-      name: '1 号监测浮标',
-      type: '浮标站',
+      name: '1 号监测机器人',
+      type: '监测机器人',
       location: 'A 区东北角',
       lat: 38.9147,
       lng: 121.6441,
@@ -31,8 +31,8 @@ export function getOceanStations() {
     },
     {
       id: 'station-002',
-      name: '2 号监测浮标',
-      type: '浮标站',
+      name: '2 号监测机器人',
+      type: '监测机器人',
       location: 'B 区西南角',
       lat: 38.9127,
       lng: 121.6421,
@@ -54,8 +54,8 @@ export function getOceanStations() {
     },
     {
       id: 'cage-sensor-001',
-      name: '3 号网箱传感器',
-      type: '网箱传感器',
+      name: '3 号监测机器人',
+      type: '监测机器人',
       location: 'A 区 -01 号网箱',
       lat: 38.9137,
       lng: 121.6431,
@@ -73,8 +73,8 @@ export function getOceanStations() {
     },
     {
       id: 'cage-sensor-002',
-      name: '5 号网箱传感器',
-      type: '网箱传感器',
+      name: '5 号监测机器人',
+      type: '监测机器人',
       location: 'B 区 -05 号网箱',
       lat: 38.9117,
       lng: 121.6411,

@@ -11,7 +11,6 @@ import {
   Search,
   Filter,
   Zap,
-  Anchor,
   Ship
 } from 'lucide-vue-next'
 
@@ -53,7 +52,7 @@ function getStatusText(status) {
 }
 
 function getTypeIcon(type) {
-  return type === '浮标站' ? Ship : Anchor
+  return Ship
 }
 
 function navigateToDetail(stationId) {
@@ -94,12 +93,8 @@ const oceanMetrics = {
             <span class="stat-label">监测站点</span>
           </div>
           <div class="hero-stat">
-            <span class="stat-number">{{ stations.filter(s => s.type === '浮标站').length }}</span>
-            <span class="stat-label">浮标站</span>
-          </div>
-          <div class="hero-stat">
-            <span class="stat-number">{{ stations.filter(s => s.type === '网箱传感器').length }}</span>
-            <span class="stat-label">传感器</span>
+            <span class="stat-number">{{ stations.filter(s => s.type === '监测机器人').length }}</span>
+            <span class="stat-label">监测机器人</span>
           </div>
           <div class="hero-stat warning">
             <span class="stat-number">{{ stations.filter(s => s.status !== 'normal').length }}</span>
@@ -123,8 +118,7 @@ const oceanMetrics = {
         </div>
         <el-select v-model="filterType" placeholder="监测站类型" clearable class="filter-select">
           <el-option label="全部" value="all" />
-          <el-option label="浮标站" value="浮标站" />
-          <el-option label="网箱传感器" value="网箱传感器" />
+          <el-option label="监测机器人" value="监测机器人" />
         </el-select>
         <el-select v-model="filterStatus" placeholder="状态" clearable class="filter-select">
           <el-option label="全部" value="all" />
@@ -305,6 +299,11 @@ export default {
 </script>
 
 <style scoped>
+.ocean-monitor-list {
+  padding: 0;
+  min-height: 100vh;
+}
+
 /* Ocean Hero Section */
 .ocean-hero {
   position: relative;

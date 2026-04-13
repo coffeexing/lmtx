@@ -9,8 +9,7 @@ import {
   AlertTriangle,
   TrendingUp,
   Lightbulb,
-  Menu,
-  X
+  Menu
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -41,13 +40,9 @@ function handleNavigate(path, module) {
         <div class="logo">
           <Box class="logo-icon" :size="28" />
           <span v-if="!appStore.sidebarCollapsed" class="logo-text">
-            大连近海网箱养殖<br>智能监控平台
+            蓝眸探析
           </span>
         </div>
-        <button class="collapse-btn" @click="appStore.toggleSidebar">
-          <Menu v-if="appStore.sidebarCollapsed" :size="20" />
-          <X v-else :size="20" />
-        </button>
       </div>
 
       <nav class="sidebar-nav">
@@ -79,7 +74,7 @@ function handleNavigate(path, module) {
             <Menu :size="20" />
           </button>
           <h1 class="page-title">
-            <slot name="title">大连近海网箱养殖智能监控平台</slot>
+            <slot name="title">蓝眸探析</slot>
           </h1>
         </div>
         <div class="header-right">
@@ -122,7 +117,6 @@ function handleNavigate(path, module) {
   padding: 16px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -141,24 +135,6 @@ function handleNavigate(path, module) {
   font-size: 14px;
   line-height: 1.4;
   white-space: nowrap;
-}
-
-.collapse-btn {
-  background: transparent;
-  border: none;
-  color: #94a3b8;
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-}
-
-.collapse-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
 }
 
 /* Navigation */

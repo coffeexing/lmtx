@@ -353,8 +353,7 @@ const typeDistribution = computed(() => {
 <style scoped>
 .advice-center {
   padding: 0;
-  background: linear-gradient(180deg, #fef3c7 0%, #fef9c3 50%, #fff 100%);
-  min-height: calc(100vh - 120px);
+  min-height: 100vh;
 }
 
 /* Hero Section - Ocean Style */
