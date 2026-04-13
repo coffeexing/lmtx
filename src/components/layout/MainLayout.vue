@@ -9,6 +9,7 @@ import {
   AlertTriangle,
   TrendingUp,
   Lightbulb,
+  Calculator,
   Menu
 } from 'lucide-vue-next'
 
@@ -21,7 +22,8 @@ const menuItems = [
   { path: '/cage', name: '网箱状态监控', icon: Box, module: 'cage' },
   { path: '/alert', name: '病害预警', icon: AlertTriangle, module: 'alert' },
   { path: '/growth', name: '生长趋势', icon: TrendingUp, module: 'growth' },
-  { path: '/advice', name: '养殖建议', icon: Lightbulb, module: 'advice' }
+  { path: '/advice', name: '养殖建议', icon: Lightbulb, module: 'advice' },
+  { path: '/advice/calculator', name: '参数计算', icon: Calculator, module: 'calculator' }
 ]
 
 const currentPath = computed(() => router.currentRoute.value.path)
@@ -50,7 +52,7 @@ function handleNavigate(path, module) {
           v-for="item in menuItems"
           :key="item.path"
           :to="item.path"
-          :class="['nav-item', { active: currentPath.startsWith(item.path) && item.path !== '/' ? true : item.path === '/' && currentPath === '/' }]"
+          :class="['nav-item', { active: currentPath === item.path || (item.path === '/' && currentPath === '/') }]"
           @click="appStore.setModule(item.module)"
         >
           <component :is="item.icon" :size="20" class="nav-icon" />

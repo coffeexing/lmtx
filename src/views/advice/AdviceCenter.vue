@@ -12,9 +12,7 @@ import {
   Thermometer,
   TrendingUp,
   Lightbulb,
-  ClipboardCheck,
   Clock,
-  CheckCircle,
   Search
 } from 'lucide-vue-next'
 
@@ -320,28 +318,6 @@ const typeDistribution = computed(() => {
             </div>
           </div>
         </div>
-
-        <!-- Quick Actions -->
-        <div class="stats-card quick-actions">
-          <h4>快速操作</h4>
-          <div class="action-buttons">
-            <el-button
-              type="primary"
-              :icon="ClipboardCheck"
-              style="width: 100%"
-              @click="$router.push('/advice/calculator')"
-            >
-              参数计算工具
-            </el-button>
-            <el-button
-              type="success"
-              :icon="CheckCircle"
-              style="width: 100%"
-            >
-              批量接受建议
-            </el-button>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -531,6 +507,7 @@ const typeDistribution = computed(() => {
   display: grid;
   grid-template-columns: 1fr 400px;
   gap: 24px;
+  min-height: calc(100vh - 350px);
 }
 
 /* Advice List Panel */
@@ -539,6 +516,8 @@ const typeDistribution = computed(() => {
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
@@ -549,13 +528,7 @@ const typeDistribution = computed(() => {
   padding: 16px 20px;
   border-bottom: 1px solid var(--border);
   background: #f8fafc;
-}
-
-.panel-header h3 {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0;
+  flex-shrink: 0;
 }
 
 .panel-count {
@@ -567,9 +540,10 @@ const typeDistribution = computed(() => {
 }
 
 .advices-list {
-  padding: 12px;
-  max-height: calc(100vh - 400px);
+  flex: 1;
   overflow-y: auto;
+  padding: 12px;
+  min-height: 200px;
 }
 
 .advice-item {
@@ -867,13 +841,6 @@ const typeDistribution = computed(() => {
   font-size: 14px;
   font-weight: 700;
   color: var(--text-secondary);
-}
-
-/* Quick Actions */
-.quick-actions .action-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 /* Responsive */
