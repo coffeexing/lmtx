@@ -274,18 +274,6 @@ const stats = computed(() => ({
           </div>
         </div>
 
-        <!-- Quick Actions -->
-        <div class="quick-actions">
-          <h4>快速操作</h4>
-          <div class="action-buttons">
-            <el-button type="danger" :icon="ShieldAlert" style="width: 100%">
-              一键处理紧急告警
-            </el-button>
-            <el-button type="warning" :icon="CheckCircle2" style="width: 100%">
-              批量关闭已处理
-            </el-button>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -304,7 +292,7 @@ const stats = computed(() => ({
 /* Hero Section - Ocean Style */
 .alert-hero {
   position: relative;
-  background: linear-gradient(135deg, #991b1b 0%, #b91c1c 50%, #dc2626 100%);
+  background: linear-gradient(135deg, #b91c1c 0%, #c2410c 50%, #dc2626 100%);
   border-radius: var(--radius-xl);
   padding: 32px;
   margin-bottom: 24px;
@@ -387,39 +375,41 @@ const stats = computed(() => ({
   flex-direction: column;
   gap: 4px;
   padding: 16px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.95);
   border-radius: var(--radius-md);
-  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
 .hero-stat.danger {
-  background: rgba(239, 68, 68, 0.25);
-  border: 1px solid rgba(239, 68, 68, 0.4);
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
 }
 
 .hero-stat.warning-high {
-  background: rgba(249, 115, 22, 0.25);
-  border: 1px solid rgba(249, 115, 22, 0.4);
+  background: #fff7ed;
+  border: 1px solid #fdba74;
 }
 
 .hero-stat.warning {
-  background: rgba(245, 158, 11, 0.25);
-  border: 1px solid rgba(245, 158, 11, 0.4);
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
 }
 
 .hero-stat.info {
-  background: rgba(59, 130, 246, 0.25);
-  border: 1px solid rgba(59, 130, 246, 0.4);
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
 }
 
 .stat-number {
   font-size: 32px;
   font-weight: 700;
+  color: #1e293b;
 }
 
 .stat-label {
   font-size: 13px;
-  opacity: 0.9;
+  color: #475569;
+  font-weight: 500;
 }
 
 /* Filter Bar */
@@ -787,28 +777,6 @@ const stats = computed(() => ({
   font-weight: 600;
   color: var(--text-primary);
   min-width: 60px;
-}
-
-/* Quick Actions */
-.quick-actions {
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  padding: 16px 20px;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-}
-
-.quick-actions h4 {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0 0 12px 0;
-}
-
-.action-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 /* Responsive */

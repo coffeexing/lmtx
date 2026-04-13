@@ -308,7 +308,7 @@ export default {
 /* Ocean Hero Section */
 .ocean-hero {
   position: relative;
-  background: linear-gradient(135deg, #0c4a6e 0%, #075985 50%, #0284c7 100%);
+  background: linear-gradient(135deg, #075985 0%, #0c4a6e 50%, #0ea5e9 100%);
   border-radius: var(--radius-xl);
   padding: 32px;
   margin-bottom: 24px;
@@ -385,24 +385,28 @@ export default {
   flex-direction: column;
   gap: 4px;
   padding: 16px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.95);
   border-radius: var(--radius-md);
-  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #0c4a6e;
 }
 
 .hero-stat.warning {
-  background: rgba(239, 68, 68, 0.2);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
 }
 
 .stat-number {
   font-size: 32px;
   font-weight: 700;
+  color: #0c4a6e;
 }
 
 .stat-label {
   font-size: 13px;
-  opacity: 0.8;
+  color: #475569;
+  font-weight: 500;
 }
 
 /* Filter Bar */

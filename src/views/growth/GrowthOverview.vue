@@ -283,14 +283,14 @@ export default {
 <style scoped>
 .growth-overview {
   padding: 0;
-  background: linear-gradient(180deg, #f0fdf4 0%, #fefce8 50%, #fff 100%);
+  background: linear-gradient(180deg, #ecfccb 0%, #fefce8 50%, #fff 100%);
   min-height: calc(100vh - 120px);
 }
 
 /* Hero Section - Ocean Style */
 .growth-hero {
   position: relative;
-  background: linear-gradient(135deg, #16a34a 0%, #65a30d 50%, #84cc16 100%);
+  background: linear-gradient(135deg, #15803d 0%, #65a30d 50%, #84cc16 100%);
   border-radius: var(--radius-xl);
   padding: 32px;
   margin-bottom: 24px;
@@ -367,29 +367,31 @@ export default {
   flex-direction: column;
   gap: 4px;
   padding: 16px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.95);
   border-radius: var(--radius-md);
-  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
 .hero-stat.success {
-  background: rgba(16, 185, 129, 0.25);
-  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: #f0fdf4;
+  border: 1px solid #86efac;
 }
 
 .hero-stat.info {
-  background: rgba(59, 130, 246, 0.25);
-  border: 1px solid rgba(59, 130, 246, 0.4);
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
 }
 
 .stat-number {
   font-size: 32px;
   font-weight: 700;
+  color: #14532d;
 }
 
 .stat-label {
   font-size: 13px;
-  opacity: 0.9;
+  color: #475569;
+  font-weight: 500;
 }
 
 /* Filter Bar */

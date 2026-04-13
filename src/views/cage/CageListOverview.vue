@@ -326,14 +326,14 @@ export default {
 <style scoped>
 .cage-list-overview {
   padding: 0;
-  background: linear-gradient(180deg, #f0fdf4 0%, #f8fafc 100%);
+  background: linear-gradient(180deg, #ecfccb 0%, #f0fdf4 50%, #fff 100%);
   min-height: calc(100vh - 120px);
 }
 
 /* Cage Hero Section - Ocean Style */
 .cage-hero {
   position: relative;
-  background: linear-gradient(135deg, #059669 0%, #0891b2 50%, #0e7490 100%);
+  background: linear-gradient(135deg, #15803d 0%, #16a34a 50%, #22c55e 100%);
   border-radius: var(--radius-xl);
   padding: 32px;
   margin-bottom: 24px;
@@ -410,29 +410,32 @@ export default {
   flex-direction: column;
   gap: 4px;
   padding: 16px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: var(--radius-md);
-  backdrop-filter: blur(10px);
+  color: #1e293b;
 }
 
 .hero-stat.warning {
-  background: rgba(245, 158, 11, 0.2);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
 }
 
 .hero-stat.danger {
-  background: rgba(239, 68, 68, 0.2);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
 }
 
 .stat-number {
   font-size: 32px;
   font-weight: 700;
+  color: #1e293b;
 }
 
 .stat-label {
   font-size: 13px;
-  opacity: 0.8;
+  color: #475569;
+  font-weight: 500;
 }
 
 /* Filter Bar */

@@ -360,7 +360,7 @@ const typeDistribution = computed(() => {
 /* Hero Section - Ocean Style */
 .advice-hero {
   position: relative;
-  background: linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #fbbf24 100%);
+  background: linear-gradient(135deg, #b45309 0%, #d97706 50%, #f59e0b 100%);
   border-radius: var(--radius-xl);
   padding: 32px;
   margin-bottom: 24px;
@@ -437,34 +437,36 @@ const typeDistribution = computed(() => {
   flex-direction: column;
   gap: 4px;
   padding: 16px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.95);
   border-radius: var(--radius-md);
-  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
 .hero-stat.warning-high {
-  background: rgba(234, 88, 12, 0.25);
-  border: 1px solid rgba(234, 88, 12, 0.4);
+  background: #fff7ed;
+  border: 1px solid #fdba74;
 }
 
 .hero-stat.warning {
-  background: rgba(245, 158, 11, 0.25);
-  border: 1px solid rgba(245, 158, 11, 0.4);
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
 }
 
 .hero-stat.success {
-  background: rgba(16, 185, 129, 0.25);
-  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: #f0fdf4;
+  border: 1px solid #86efac;
 }
 
 .stat-number {
   font-size: 32px;
   font-weight: 700;
+  color: #1e293b;
 }
 
 .stat-label {
   font-size: 13px;
-  opacity: 0.9;
+  color: #475569;
+  font-weight: 500;
 }
 
 /* Filter Bar */
