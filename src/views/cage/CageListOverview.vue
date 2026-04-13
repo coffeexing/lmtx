@@ -9,7 +9,10 @@ import {
   Thermometer,
   Eye,
   Search,
-  Filter
+  Filter,
+  Anchor,
+  Box,
+  Activity
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -75,25 +78,91 @@ function getNetStatusText(status) {
   }
   return map[status] || '正常'
 }
+
+const stats = computed(() => ({
+  total: cages.value.length,
+  normal: cages.value.filter(c => c.status === 'normal').length,
+  warning: cages.value.filter(c => c.status === 'warning').length,
+  alert: cages.value.filter(c => c.status === 'alert').length,
+  totalStock: cages.value.reduce((sum, c) => sum + c.stockCount, 0)
+}))
 </script>
 
 <template>
   <div class="cage-list-overview">
+    <!-- Cage Farm Hero Section -->
+    <div class="cage-hero">
+      <div class="hero-bg">
+        <div class="grid-overlay"></div>
+        <div class="floating-cage cage-1">
+          <Box :size="24" />
+        </div>
+        <div class="floating-cage cage-2">
+          <Anchor :size="20" />
+        </div>
+        <div class="floating-cage cage-3">
+          <Fish :size="18" />
+        </div>
+      </div>
+      <div class="hero-content">
+        <div class="hero-badge">
+          <Activity :size="14" />
+          <span>实时监控中</span>
+        </div>
+        <h1 class="hero-title">网箱状态监控</h1>
+        <p class="hero-subtitle">Cage Status Monitoring System</p>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-icon"><Box :size="20" /></div>
+            <div class="hero-stat-info">
+              <span class="hero-stat-value">{{ stats.total }}</span>
+              <span class="hero-stat-label">网箱总数</span>
+            </div>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <div class="hero-stat-icon success"><Fish :size="20" /></div>
+            <div class="hero-stat-info">
+              <span class="hero-stat-value">{{ stats.normal }}</span>
+              <span class="hero-stat-label">正常运行</span>
+            </div>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <div class="hero-stat-icon warning"><AlertTriangle :size="20" /></div>
+            <div class="hero-stat-info">
+              <span class="hero-stat-value">{{ stats.warning }}</span>
+              <span class="hero-stat-label">预警</span>
+            </div>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <div class="hero-stat-icon danger"><AlertTriangle :size="20" /></div>
+            <div class="hero-stat-info">
+              <span class="hero-stat-value">{{ stats.alert }}</span>
+              <span class="hero-stat-label">告警</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Filter Bar -->
     <div class="filter-bar">
       <div class="filter-left">
-        <el-input
-          v-model="searchQuery"
-          placeholder="搜索网箱名称或品种..."
-          prefix-icon="Search"
-          clearable
-          style="width: 300px"
-        />
+        <div class="search-box">
+          <Search :size="18" />
+          <input
+            v-model="searchQuery"
+            placeholder="搜索网箱名称或品种..."
+            class="search-input"
+          />
+        </div>
         <el-select
           v-model="filterSpecies"
           placeholder="养殖品种"
           clearable
-          style="width: 180px; margin-left: 12px"
+          class="filter-select"
         >
           <el-option label="全部" value="all" />
           <el-option
@@ -107,7 +176,7 @@ function getNetStatusText(status) {
           v-model="filterBlock"
           placeholder="区块"
           clearable
-          style="width: 120px; margin-left: 12px"
+          class="filter-select"
         >
           <el-option label="全部" value="all" />
           <el-option v-for="opt in blockOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
@@ -116,7 +185,7 @@ function getNetStatusText(status) {
           v-model="filterStatus"
           placeholder="状态"
           clearable
-          style="width: 120px; margin-left: 12px"
+          class="filter-select"
         >
           <el-option label="全部" value="all" />
           <el-option label="正常" value="normal" />
@@ -124,94 +193,140 @@ function getNetStatusText(status) {
           <el-option label="告警" value="alert" />
         </el-select>
       </div>
-    </div>
-
-    <!-- Summary Stats -->
-    <div class="summary-stats">
-      <div class="stat-card">
-        <div class="stat-value">{{ cages.length }}</div>
-        <div class="stat-label">总网箱数</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">{{ cages.filter(c => c.status === 'normal').length }}</div>
-        <div class="stat-label">正常</div>
-      </div>
-      <div class="stat-card warning">
-        <div class="stat-value">{{ cages.filter(c => c.status === 'warning').length }}</div>
-        <div class="stat-label">预警</div>
-      </div>
-      <div class="stat-card alert">
-        <div class="stat-value">{{ cages.filter(c => c.status === 'alert').length }}</div>
-        <div class="stat-label">告警</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">
-          {{ cages.reduce((sum, c) => sum + c.stockCount, 0).toLocaleString() }}
-        </div>
-        <div class="stat-label">总尾数估算</div>
+      <div class="filter-right">
+        <span class="result-count">{{ cages.length }} 个网箱</span>
       </div>
     </div>
 
-    <!-- Cage Cards Grid -->
-    <div class="cages-grid">
-      <div
-        v-for="cage in cages"
-        :key="cage.id"
-        :class="['cage-card', getStatusClass(cage.status)]"
-        @click="navigateToDetail(cage.id)"
-      >
-        <div class="cage-header">
-          <div class="cage-info">
-            <h3 class="cage-name">{{ cage.name }}</h3>
-            <span class="cage-block">{{ cage.block }}</span>
-          </div>
-          <el-tag :type="cage.status === 'normal' ? 'success' : cage.status === 'warning' ? 'warning' : 'danger'" size="small">
-            {{ getStatusText(cage.status) }}
-          </el-tag>
+    <!-- Cage Cards Grid - Map Layout Style -->
+    <div class="cages-map-grid">
+      <div class="zone-section" v-if="cages.filter(c => c.block.includes('A')).length > 0">
+        <div class="zone-header">
+          <Anchor :size="18" />
+          <span>A 区 - 北侧养殖区</span>
         </div>
+        <div class="zone-cages">
+          <div
+            v-for="cage in cages.filter(c => c.block.includes('A'))"
+            :key="cage.id"
+            :class="['cage-card', getStatusClass(cage.status)]"
+            @click="navigateToDetail(cage.id)"
+          >
+            <div class="cage-card-body">
+              <div class="cage-top">
+                <div class="cage-identifier">
+                  <div class="cage-number">{{ cage.name.replace('网箱', '') }}</div>
+                  <div class="cage-label">号网箱</div>
+                </div>
+                <el-tag
+                  :class="['status-tag', cage.status]"
+                  size="small"
+                >
+                  {{ getStatusText(cage.status) }}
+                </el-tag>
+              </div>
 
-        <div class="cage-species">
-          <Fish :size="16" />
-          <span>{{ cage.speciesName }}</span>
+              <div class="cage-divider"></div>
+
+              <div class="cage-main-info">
+                <div class="species-badge">
+                  <Fish :size="14" />
+                  <span>{{ cage.speciesName }}</span>
+                </div>
+                <div class="stock-info">
+                  <span class="stock-count">{{ cage.stockCount.toLocaleString() }}</span>
+                  <span class="stock-unit">尾</span>
+                </div>
+              </div>
+
+              <div class="cage-metrics">
+                <div class="metric">
+                  <span class="metric-label">均重</span>
+                  <span class="metric-value">{{ cage.avgWeight }}<small>g</small></span>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">活性</span>
+                  <span class="metric-value activity" :class="{ low: cage.fishActivity < 60 }">{{ cage.fishActivity }}%</span>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">网衣</span>
+                  <span class="metric-value net" :class="{ warning: cage.netStatus !== 'normal' }">{{ getNetStatusText(cage.netStatus).charAt(0) }}</span>
+                </div>
+              </div>
+
+              <div class="cage-equipment">
+                <span v-if="cage.equipment?.light" class="equip-icon light" title="水下灯">💡</span>
+                <span v-if="cage.equipment?.aerator" class="equip-icon aerator" title="增氧机">💨</span>
+                <span v-if="cage.equipment?.feeder" class="equip-icon feeder" title="投料机">🍽️</span>
+              </div>
+            </div>
+            <div class="cage-card-glow"></div>
+          </div>
         </div>
+      </div>
 
-        <div class="cage-data">
-          <div class="data-row">
-            <span class="data-label">入苗日期</span>
-            <span class="data-value">{{ cage.stockDate }}</span>
-          </div>
-          <div class="data-row">
-            <span class="data-label">当前尾数</span>
-            <span class="data-value">{{ cage.stockCount.toLocaleString() }}尾</span>
-          </div>
-          <div class="data-row">
-            <span class="data-label">当前均重</span>
-            <span class="data-value">{{ cage.avgWeight }}g</span>
-          </div>
-          <div class="data-row">
-            <span class="data-label">鱼群活跃度</span>
-            <span class="data-value activity" :class="{ low: cage.fishActivity < 60 }">
-              {{ cage.fishActivity }}%
-            </span>
-          </div>
+      <div class="zone-section" v-if="cages.filter(c => c.block.includes('B')).length > 0">
+        <div class="zone-header">
+          <Anchor :size="18" />
+          <span>B 区 - 南侧养殖区</span>
         </div>
+        <div class="zone-cages">
+          <div
+            v-for="cage in cages.filter(c => c.block.includes('B'))"
+            :key="cage.id"
+            :class="['cage-card', getStatusClass(cage.status)]"
+            @click="navigateToDetail(cage.id)"
+          >
+            <div class="cage-card-body">
+              <div class="cage-top">
+                <div class="cage-identifier">
+                  <div class="cage-number">{{ cage.name.replace('网箱', '') }}</div>
+                  <div class="cage-label">号网箱</div>
+                </div>
+                <el-tag
+                  :class="['status-tag', cage.status]"
+                  size="small"
+                >
+                  {{ getStatusText(cage.status) }}
+                </el-tag>
+              </div>
 
-        <div class="cage-footer">
-          <div class="net-status">
-            <Eye :size="14" />
-            <span>网衣：{{ getNetStatusText(cage.netStatus) }}</span>
-          </div>
-          <div class="equipment-status">
-            <span v-if="cage.equipment?.light" class="equip on" title="水下灯">💡</span>
-            <span v-if="cage.equipment?.aerator" class="equip on" title="增氧设备">💨</span>
-            <span v-if="cage.equipment?.feeder" class="equip on" title="投料机">🍽️</span>
-          </div>
-        </div>
+              <div class="cage-divider"></div>
 
-        <div class="cage-actions">
-          <el-button type="primary" size="small" @click.stop="navigateToDetail(cage.id)">
-            查看详情
-          </el-button>
+              <div class="cage-main-info">
+                <div class="species-badge">
+                  <Fish :size="14" />
+                  <span>{{ cage.speciesName }}</span>
+                </div>
+                <div class="stock-info">
+                  <span class="stock-count">{{ cage.stockCount.toLocaleString() }}</span>
+                  <span class="stock-unit">尾</span>
+                </div>
+              </div>
+
+              <div class="cage-metrics">
+                <div class="metric">
+                  <span class="metric-label">均重</span>
+                  <span class="metric-value">{{ cage.avgWeight }}<small>g</small></span>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">活性</span>
+                  <span class="metric-value activity" :class="{ low: cage.fishActivity < 60 }">{{ cage.fishActivity }}%</span>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">网衣</span>
+                  <span class="metric-value net" :class="{ warning: cage.netStatus !== 'normal' }">{{ getNetStatusText(cage.netStatus).charAt(0) }}</span>
+                </div>
+              </div>
+
+              <div class="cage-equipment">
+                <span v-if="cage.equipment?.light" class="equip-icon light" title="水下灯">💡</span>
+                <span v-if="cage.equipment?.aerator" class="equip-icon aerator" title="增氧机">💨</span>
+                <span v-if="cage.equipment?.feeder" class="equip-icon feeder" title="投料机">🍽️</span>
+              </div>
+            </div>
+            <div class="cage-card-glow"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -221,211 +336,519 @@ function getNetStatusText(status) {
   </div>
 </template>
 
+<script>
+import { AlertTriangle } from 'lucide-vue-next'
+export default {
+  components: { AlertTriangle }
+}
+</script>
+
 <style scoped>
 .cage-list-overview {
   padding: 0;
+  background: linear-gradient(180deg, #f0fdf4 0%, #f8fafc 100%);
+  min-height: calc(100vh - 120px);
 }
 
+/* Hero Section */
+.cage-hero {
+  position: relative;
+  background: linear-gradient(135deg, #059669 0%, #0891b2 50%, #0e7490 100%);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  margin-bottom: 24px;
+  overflow: hidden;
+  min-height: 200px;
+  box-shadow: 0 4px 20px rgba(5, 150, 105, 0.3);
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 40px
+  ), repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 40px
+  );
+  overflow: hidden;
+}
+
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+}
+
+.floating-cage {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.15);
+  animation: float 6s ease-in-out infinite;
+}
+
+.floating-cage.cage-1 {
+  top: 20%;
+  left: 10%;
+  animation-delay: 0s;
+}
+
+.floating-cage.cage-2 {
+  top: 60%;
+  right: 15%;
+  animation-delay: 2s;
+}
+
+.floating-cage.cage-3 {
+  bottom: 20%;
+  left: 20%;
+  animation-delay: 4s;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(5deg); }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  padding: 24px 32px;
+  color: #fff;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  backdrop-filter: blur(10px);
+  margin-bottom: 12px;
+  animation: pulse-badge 2s ease-in-out infinite;
+}
+
+@keyframes pulse-badge {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+.hero-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 4px 0;
+  letter-spacing: -0.5px;
+}
+
+.hero-subtitle {
+  font-size: 14px;
+  opacity: 0.85;
+  margin: 0 0 20px 0;
+}
+
+.hero-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hero-stat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+}
+
+.hero-stat-icon {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.hero-stat-icon.success {
+  color: #4ade80;
+}
+
+.hero-stat-icon.warning {
+  color: #fbbf24;
+}
+
+.hero-stat-icon.danger {
+  color: #f87171;
+}
+
+.hero-stat-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hero-stat-label {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.hero-stat-divider {
+  width: 1px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.3);
+  margin: 0 4px;
+}
+
+/* Filter Bar */
 .filter-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
-  background: var(--surface);
   padding: 16px 20px;
+  background: var(--surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border);
+  margin-bottom: 24px;
 }
 
 .filter-left {
   display: flex;
   align-items: center;
+  gap: 12px;
 }
 
-.summary-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-.stat-card {
-  background: var(--surface);
-  padding: 20px;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--border);
-  text-align: center;
-}
-
-.stat-card.warning {
-  border-color: #f59e0b;
-}
-
-.stat-card.alert {
-  border-color: #ef4444;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 4px;
-}
-
-.stat-label {
-  font-size: 13px;
+.search-box svg {
+  position: absolute;
+  left: 12px;
   color: var(--text-secondary);
+  pointer-events: none;
 }
 
-.cages-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 20px;
-}
-
-.cage-card {
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
+.search-input {
+  width: 300px;
+  padding: 8px 12px 8px 40px;
   border: 1px solid var(--border);
-  border-left: 4px solid transparent;
-  cursor: pointer;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--text-primary);
   transition: all 0.2s;
 }
 
-.cage-card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+.search-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
 }
 
-.cage-card.status-normal {
-  border-left-color: #10b981;
+.filter-select {
+  width: 150px;
 }
 
-.cage-card.status-warning {
-  border-left-color: #f59e0b;
-}
-
-.cage-card.status-alert {
-  border-left-color: #ef4444;
-}
-
-.cage-header {
+.filter-right {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  gap: 12px;
 }
 
-.cage-info {
+.result-count {
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 4px 12px;
+  background: #f8fafc;
+  border-radius: 20px;
+}
+
+/* Map Grid Layout */
+.cages-map-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.zone-section {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.zone-header {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.cage-name {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
-  margin: 0;
-}
-
-.cage-block {
-  font-size: 12px;
-  color: var(--text-secondary);
-  background: #f8fafc;
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-
-.cage-species {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  color: var(--text-primary);
+  padding-bottom: 12px;
   margin-bottom: 16px;
+  border-bottom: 2px solid #e2e8f0;
 }
 
-.cage-species {
+.zone-header svg {
   color: var(--primary);
 }
 
-.cage-data {
+.zone-cages {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-bottom: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
 }
 
-.data-row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+/* Cage Card - Unique Design */
+.cage-card {
+  position: relative;
+  background: #fff;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid #e2e8f0;
 }
 
-.data-label {
-  font-size: 11px;
-  color: var(--text-secondary);
-  text-transform: uppercase;
+.cage-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
 }
 
-.data-value {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
+.cage-card-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
 }
 
-.data-value.activity {
-  color: #10b981;
-}
-
-.data-value.activity.low {
-  color: #f59e0b;
-}
-
-.cage-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  margin-bottom: 12px;
-}
-
-.net-status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.equipment-status {
-  display: flex;
-  gap: 8px;
-}
-
-.equip {
-  font-size: 16px;
-  opacity: 0.3;
-}
-
-.equip.on {
+.cage-card:hover .cage-card-glow {
   opacity: 1;
 }
 
-.cage-actions {
-  display: flex;
-  justify-content: flex-end;
+.cage-card.status-normal .cage-card-glow {
+  background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.1), transparent 70%);
 }
 
+.cage-card.status-warning .cage-card-glow {
+  background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.15), transparent 70%);
+}
+
+.cage-card.status-alert .cage-card-glow {
+  background: radial-gradient(circle at top right, rgba(239, 68, 68, 0.15), transparent 70%);
+}
+
+.cage-card.status-normal {
+  border-color: #a7f3d0;
+}
+
+.cage-card.status-warning {
+  border-color: #fcd34d;
+}
+
+.cage-card.status-alert {
+  border-color: #fca5a5;
+}
+
+.cage-card-body {
+  padding: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.cage-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.cage-identifier {
+  text-align: center;
+}
+
+.cage-number {
+  font-size: 36px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #059669, #0891b2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  letter-spacing: -2px;
+}
+
+.cage-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.status-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.status-tag.normal {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.status-tag.warning {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.status-tag.alert {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.cage-divider {
+  height: 1px;
+  background: linear-gradient(90deg, #e2e8f0, transparent);
+  margin-bottom: 12px;
+}
+
+.cage-main-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.species-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  padding: 4px 8px;
+  background: #f0fdf4;
+  border-radius: 6px;
+}
+
+.species-badge svg {
+  color: var(--primary);
+}
+
+.stock-info {
+  text-align: right;
+}
+
+.stock-count {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.stock-unit {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-left: 2px;
+}
+
+.cage-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.metric-label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.metric-value small {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.metric-value.activity {
+  color: #10b981;
+}
+
+.metric-value.activity.low {
+  color: #f59e0b;
+}
+
+.metric-value.net {
+  color: #0891b2;
+}
+
+.metric-value.net.warning {
+  color: #d97706;
+}
+
+.cage-equipment {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.equip-icon {
+  font-size: 16px;
+  opacity: 0.3;
+  transition: opacity 0.2s;
+}
+
+.equip-icon.light,
+.equip-icon.aerator,
+.equip-icon.feeder {
+  opacity: 1;
+}
+
+/* Responsive */
 @media (max-width: 768px) {
-  .cages-grid {
-    grid-template-columns: 1fr;
+  .hero-stats {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .hero-stat-divider {
+    display: none;
   }
 
   .filter-bar {
@@ -434,9 +857,16 @@ function getNetStatusText(status) {
   }
 
   .filter-left {
-    flex-direction: column;
-    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .search-input {
     width: 100%;
+  }
+
+  .zone-cages {
+    grid-template-columns: 1fr;
   }
 }
 </style>
