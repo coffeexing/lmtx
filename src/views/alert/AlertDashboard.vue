@@ -13,7 +13,8 @@ import {
   Bell,
   ShieldAlert,
   CheckCircle2,
-  Clock
+  Clock,
+  FileText
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -91,130 +92,67 @@ const stats = computed(() => ({
 
 <template>
   <div class="alert-dashboard">
-    <!-- Alert Header with Pulse Animation -->
-    <div class="alert-header-section">
-      <div class="header-bg-pattern"></div>
-      <div class="header-content">
-        <div class="header-icon-wrapper">
-          <Bell :size="40" class="header-bell" />
-          <div class="pulse-ring"></div>
-        </div>
-        <div class="header-text">
-          <h1>病害预警中心</h1>
-          <p>Disease Alert & Early Warning System</p>
-        </div>
+    <!-- Ocean-style Hero Section -->
+    <div class="alert-hero">
+      <div class="hero-bg">
+        <div class="wave wave-1"></div>
+        <div class="wave wave-2"></div>
+        <div class="wave wave-3"></div>
       </div>
-    </div>
-
-    <!-- Stats Cards with Level Indicators -->
-    <div class="stats-section">
-      <div class="stat-card stat-l1">
-        <div class="stat-glow"></div>
-        <div class="stat-content">
-          <div class="stat-icon">
-            <ShieldAlert :size="28" />
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.l1 }}</div>
-            <div class="stat-label">L1 紧急告警</div>
-            <div class="stat-sublabel">需立即处理</div>
+      <div class="hero-content">
+        <div class="hero-title">
+          <Bell :size="48" class="hero-icon" />
+          <div>
+            <h1>病害预警中心</h1>
+            <p>Disease Alert & Early Warning System</p>
           </div>
         </div>
-        <div class="stat-bar">
-          <div class="stat-bar-fill" style="width: 100%"></div>
-        </div>
-      </div>
-
-      <div class="stat-card stat-l2">
-        <div class="stat-glow"></div>
-        <div class="stat-content">
-          <div class="stat-icon">
-            <AlertTriangle :size="28" />
+        <div class="hero-stats">
+          <div class="hero-stat danger">
+            <span class="stat-number">{{ stats.l1 }}</span>
+            <span class="stat-label">L1 紧急</span>
           </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.l2 }}</div>
-            <div class="stat-label">L2 高危告警</div>
-            <div class="stat-sublabel">需重点关注</div>
+          <div class="hero-stat warning-high">
+            <span class="stat-number">{{ stats.l2 }}</span>
+            <span class="stat-label">L2 高危</span>
           </div>
-        </div>
-        <div class="stat-bar">
-          <div class="stat-bar-fill" style="width: 75%"></div>
-        </div>
-      </div>
-
-      <div class="stat-card stat-l3">
-        <div class="stat-content">
-          <div class="stat-icon">
-            <AlertCircle :size="28" />
+          <div class="hero-stat warning">
+            <span class="stat-number">{{ stats.l3 }}</span>
+            <span class="stat-label">L3 预警</span>
           </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.l3 }}</div>
-            <div class="stat-label">L3 预警提示</div>
-            <div class="stat-sublabel">需持续关注</div>
-          </div>
-        </div>
-        <div class="stat-bar">
-          <div class="stat-bar-fill" style="width: 50%"></div>
-        </div>
-      </div>
-
-      <div class="stat-card stat-l4">
-        <div class="stat-content">
-          <div class="stat-icon">
-            <Info :size="28" />
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.l4 }}</div>
-            <div class="stat-label">L4 关注提示</div>
-            <div class="stat-sublabel">日常监测</div>
-          </div>
-        </div>
-        <div class="stat-bar">
-          <div class="stat-bar-fill" style="width: 25%"></div>
-        </div>
-      </div>
-
-      <div class="stat-card stat-summary">
-        <div class="stat-content">
-          <div class="stat-icon summary">
-            <CheckCircle2 :size="28" />
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ stats.closed }}</div>
-            <div class="stat-label">已结案</div>
-            <div class="stat-sublabel">历史处理</div>
+          <div class="hero-stat info">
+            <span class="stat-number">{{ stats.total }}</span>
+            <span class="stat-label">活跃告警</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Filter and Search -->
-    <div class="control-panel">
-      <div class="control-left">
-        <div class="search-wrapper">
-          <Search :size="18" class="search-icon" />
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-left">
+        <div class="search-box">
+          <Search :size="18" />
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="搜索预警标题或描述..."
+            placeholder="搜索告警标题或描述..."
             class="search-input"
           />
         </div>
-        <div class="filter-group">
-          <el-select v-model="filterLevel" placeholder="告警等级" clearable class="filter-select">
-            <el-option label="全部" value="all" />
-            <el-option label="L1 紧急" value="L1" />
-            <el-option label="L2 高危" value="L2" />
-            <el-option label="L3 预警" value="L3" />
-            <el-option label="L4 关注" value="L4" />
-          </el-select>
-          <el-select v-model="filterType" placeholder="预警类型" clearable class="filter-select">
-            <el-option label="全部" value="all" />
-            <el-option v-for="type in alertTypes" :key="type" :label="type" :value="type" />
-          </el-select>
-        </div>
+        <el-select v-model="filterLevel" placeholder="告警级别" clearable class="filter-select">
+          <el-option label="全部" value="all" />
+          <el-option label="L1 紧急" value="L1" />
+          <el-option label="L2 高危" value="L2" />
+          <el-option label="L3 预警" value="L3" />
+          <el-option label="L4 关注" value="L4" />
+        </el-select>
+        <el-select v-model="filterType" placeholder="告警类型" clearable class="filter-select">
+          <el-option label="全部" value="all" />
+          <el-option v-for="type in alertTypes" :key="type" :label="type" :value="type" />
+        </el-select>
       </div>
-      <div class="control-right">
+      <div class="filter-right">
         <router-link to="/alert/history">
           <el-button :icon="Clock">历史记录</el-button>
         </router-link>
@@ -224,304 +162,268 @@ const stats = computed(() => ({
       </div>
     </div>
 
-    <!-- Alerts Timeline -->
-    <div class="alerts-timeline">
-      <div class="timeline-header">
-        <h3>
-          <TrendingUp :size="20" />
-          预警列表
-        </h3>
-        <span class="result-count">共 {{ alerts.length }} 条预警</span>
-      </div>
-
-      <div class="timeline-content">
-        <div
-          v-for="alert in alerts"
-          :key="alert.id"
-          :class="['timeline-item', getAlertLevelClass(alert.level)]"
-          @click="navigateToDetail(alert.id)"
-        >
-          <!-- Timeline Line -->
-          <div class="timeline-line">
-            <div class="timeline-dot">
-              <component :is="getAlertIcon(alert.level)" :size="16" />
+    <!-- Alerts Dual Panel Layout -->
+    <div class="alerts-layout">
+      <!-- Left: Alert List -->
+      <div class="alert-list-panel">
+        <div class="panel-header">
+          <h3>告警列表</h3>
+          <span class="panel-count">{{ alerts.length }}条告警</span>
+        </div>
+        <div class="alerts-list">
+          <div
+            v-for="alert in alerts"
+            :key="alert.id"
+            :class="['alert-item', getAlertLevelClass(alert.level)]"
+            @click="navigateToDetail(alert.id)"
+          >
+            <div class="alert-level-indicator">
+              <component :is="getAlertIcon(alert.level)" :size="18" />
             </div>
-            <div class="line-connector"></div>
-          </div>
-
-          <!-- Alert Card -->
-          <div class="timeline-card">
-            <div class="card-banner" :style="{ background: `linear-gradient(135deg, ${getLevelColor(alert.level).bg} 0%, transparent 100%)` }">
-              <div class="card-banner-content">
-                <span class="level-badge" :style="{ color: getLevelColor(alert.level).text }">
+            <div class="alert-info">
+              <div class="alert-title-row">
+                <span class="alert-level-badge" :style="{ background: getLevelColor(alert.level).text }">
                   {{ getAlertLevelText(alert.level) }}
                 </span>
-                <span class="alert-type-tag">{{ alert.type }}</span>
+                <h4 class="alert-title">{{ alert.title }}</h4>
               </div>
-            </div>
-
-            <div class="card-body">
-              <h4 class="card-title">{{ alert.title }}</h4>
-              <p class="card-description">{{ alert.description }}</p>
-
-              <div class="card-meta">
-                <div class="meta-left">
-                  <span class="meta-cage" v-if="alert.cageName">
-                    <AlertCircle :size="14" />
-                    {{ alert.cageName }}
-                  </span>
-                  <span class="meta-time">
-                    <Clock :size="14" />
-                    {{ new Date(alert.triggeredAt).toLocaleString('zh-CN') }}
-                  </span>
-                </div>
+              <div class="alert-description">{{ alert.description }}</div>
+              <div class="alert-meta">
+                <span class="alert-time">
+                  <Clock :size="12" />
+                  {{ new Date(alert.createdAt).toLocaleString('zh-CN') }}
+                </span>
                 <el-tag :type="alert.status === 'active' ? 'warning' : 'success'" size="small">
-                  {{ alert.status === 'active' ? '处理中' : '已结案' }}
+                  {{ alert.status === 'active' ? '待处理' : '已关闭' }}
                 </el-tag>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Right: Alert Stats Cards -->
+      <div class="alert-stats-panel">
+        <div class="stats-grid">
+          <div class="alert-stat-card l1">
+            <div class="stat-icon">
+              <ShieldAlert :size="24" />
+            </div>
+            <div class="stat-info">
+              <span class="stat-value">{{ stats.l1 }}</span>
+              <span class="stat-label">L1 紧急告警</span>
+            </div>
+          </div>
+          <div class="alert-stat-card l2">
+            <div class="stat-icon">
+              <AlertTriangle :size="24" />
+            </div>
+            <div class="stat-info">
+              <span class="stat-value">{{ stats.l2 }}</span>
+              <span class="stat-label">L2 高危告警</span>
+            </div>
+          </div>
+          <div class="alert-stat-card l3">
+            <div class="stat-icon">
+              <AlertCircle :size="24" />
+            </div>
+            <div class="stat-info">
+              <span class="stat-value">{{ stats.l3 }}</span>
+              <span class="stat-label">L3 预警</span>
+            </div>
+          </div>
+          <div class="alert-stat-card l4">
+            <div class="stat-icon">
+              <Info :size="24" />
+            </div>
+            <div class="stat-info">
+              <span class="stat-value">{{ stats.l4 }}</span>
+              <span class="stat-label">L4 关注</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level Distribution -->
+        <div class="level-distribution">
+          <h4>告警级别分布</h4>
+          <div class="distribution-bars">
+            <div class="dist-item">
+              <div class="dist-bar-bg">
+                <div class="dist-bar l1" :style="{ width: stats.total > 0 ? (stats.l1 / stats.total * 100) + '%' : '0' }"></div>
+              </div>
+              <span class="dist-label">L1 {{ stats.l1 }}</span>
+            </div>
+            <div class="dist-item">
+              <div class="dist-bar-bg">
+                <div class="dist-bar l2" :style="{ width: stats.total > 0 ? (stats.l2 / stats.total * 100) + '%' : '0' }"></div>
+              </div>
+              <span class="dist-label">L2 {{ stats.l2 }}</span>
+            </div>
+            <div class="dist-item">
+              <div class="dist-bar-bg">
+                <div class="dist-bar l3" :style="{ width: stats.total > 0 ? (stats.l3 / stats.total * 100) + '%' : '0' }"></div>
+              </div>
+              <span class="dist-label">L3 {{ stats.l3 }}</span>
+            </div>
+            <div class="dist-item">
+              <div class="dist-bar-bg">
+                <div class="dist-bar l4" :style="{ width: stats.total > 0 ? (stats.l4 / stats.total * 100) + '%' : '0' }"></div>
+              </div>
+              <span class="dist-label">L4 {{ stats.l4 }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <h4>快速操作</h4>
+          <div class="action-buttons">
+            <el-button type="danger" :icon="ShieldAlert" style="width: 100%">
+              一键处理紧急告警
+            </el-button>
+            <el-button type="warning" :icon="CheckCircle2" style="width: 100%">
+              批量关闭已处理
+            </el-button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Empty State -->
-    <el-empty v-if="alerts.length === 0" description="暂无预警信息" />
+    <el-empty v-if="alerts.length === 0" description="暂无告警数据" />
   </div>
 </template>
 
 <style scoped>
-/* Header Section */
-.alert-header-section {
+.alert-dashboard {
+  padding: 0;
+  background: linear-gradient(180deg, #fef2f2 0%, #fff7ed 50%, #fff 100%);
+  min-height: calc(100vh - 120px);
+}
+
+/* Hero Section - Ocean Style */
+.alert-hero {
   position: relative;
-  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #3730a3 100%);
+  background: linear-gradient(135deg, #991b1b 0%, #b91c1c 50%, #dc2626 100%);
   border-radius: var(--radius-xl);
-  padding: 40px;
+  padding: 32px;
   margin-bottom: 24px;
   overflow: hidden;
   color: #fff;
 }
 
-.header-bg-pattern {
+.hero-bg {
   position: absolute;
-  top: 0;
+  bottom: 0;
   left: 0;
   right: 0;
-  bottom: 0;
-  background-image:
-    radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.3) 0%, transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.3) 0%, transparent 50%);
-  opacity: 0.5;
+  height: 120px;
+  overflow: hidden;
 }
 
-.header-content {
+.wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='rgba(255,255,255,0.1)' fill-opacity='1' d='M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E") repeat-x;
+  background-size: 1440px 320px;
+  animation: wave 15s linear infinite;
+}
+
+.wave-1 { opacity: 0.3; animation-duration: 15s; }
+.wave-2 { opacity: 0.2; animation-duration: 20s; animation-delay: -5s; }
+.wave-3 { opacity: 0.15; animation-duration: 25s; animation-delay: -10s; }
+
+@keyframes wave {
+  0% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(-25px) translateY(-5px); }
+  100% { transform: translateX(0) translateY(0); }
+}
+
+.hero-content {
   position: relative;
   z-index: 1;
+}
+
+.hero-title {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
-.header-icon-wrapper {
-  position: relative;
-  width: 80px;
-  height: 80px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 50%;
-  backdrop-filter: blur(10px);
+.hero-icon {
+  color: #fca5a5;
+  animation: pulse-alert 2s ease-in-out infinite;
 }
 
-.header-bell {
-  color: #fbbf24;
+@keyframes pulse-alert {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.05); }
 }
 
-.pulse-ring {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100%;
-  height: 100%;
-  border: 2px solid rgba(251, 191, 36, 0.5);
-  border-radius: 50%;
-  animation: pulse 2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.5);
-    opacity: 0;
-  }
-}
-
-.header-text h1 {
+.hero-title h1 {
   font-size: 32px;
   font-weight: 700;
   margin: 0;
-  letter-spacing: 1px;
 }
 
-.header-text p {
+.hero-title p {
   font-size: 14px;
   opacity: 0.8;
   margin: 4px 0 0 0;
 }
 
-/* Stats Section */
-.stats-section {
+.hero-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
 }
 
-.stat-card {
-  position: relative;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-md);
-  border: 1px solid var(--border);
-  transition: all 0.3s;
-}
-
-.stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
-}
-
-.stat-glow {
-  position: absolute;
-  top: -50%;
-  right: -50%;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.stat-card.stat-l1 {
-  border-left: 4px solid #ef4444;
-}
-
-.stat-card.stat-l2 {
-  border-left: 4px solid #f97316;
-}
-
-.stat-card.stat-l3 {
-  border-left: 4px solid #f59e0b;
-}
-
-.stat-card.stat-l4 {
-  border-left: 4px solid #3b82f6;
-}
-
-.stat-content {
+.hero-stat {
   display: flex;
-  padding: 20px;
-  gap: 16px;
-  position: relative;
-  z-index: 1;
-}
-
-.stat-icon {
-  width: 56px;
-  height: 56px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  backdrop-filter: blur(10px);
 }
 
-.stat-card.stat-l1 .stat-icon {
-  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-  color: #dc2626;
+.hero-stat.danger {
+  background: rgba(239, 68, 68, 0.25);
+  border: 1px solid rgba(239, 68, 68, 0.4);
 }
 
-.stat-card.stat-l2 .stat-icon {
-  background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
-  color: #ea580c;
+.hero-stat.warning-high {
+  background: rgba(249, 115, 22, 0.25);
+  border: 1px solid rgba(249, 115, 22, 0.4);
 }
 
-.stat-card.stat-l3 .stat-icon {
-  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-  color: #d97706;
+.hero-stat.warning {
+  background: rgba(245, 158, 11, 0.25);
+  border: 1px solid rgba(245, 158, 11, 0.4);
 }
 
-.stat-card.stat-l4 .stat-icon {
-  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
-  color: #2563eb;
+.hero-stat.info {
+  background: rgba(59, 130, 246, 0.25);
+  border: 1px solid rgba(59, 130, 246, 0.4);
 }
 
-.stat-icon.summary {
-  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
-  color: #059669;
-}
-
-.stat-info {
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 36px;
+.stat-number {
+  font-size: 32px;
   font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1;
 }
 
 .stat-label {
   font-size: 13px;
-  color: var(--text-secondary);
-  margin-top: 4px;
+  opacity: 0.9;
 }
 
-.stat-sublabel {
-  font-size: 11px;
-  color: var(--text-disabled);
-  margin-top: 2px;
-}
-
-.stat-bar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: #f1f5f9;
-}
-
-.stat-bar-fill {
-  height: 100%;
-  border-radius: 0 0 0 4px;
-  transition: width 1s ease;
-}
-
-.stat-card.stat-l1 .stat-bar-fill {
-  background: #ef4444;
-}
-
-.stat-card.stat-l2 .stat-bar-fill {
-  background: #f97316;
-}
-
-.stat-card.stat-l3 .stat-bar-fill {
-  background: #f59e0b;
-}
-
-.stat-card.stat-l4 .stat-bar-fill {
-  background: #3b82f6;
-}
-
-/* Control Panel */
-.control-panel {
+/* Filter Bar */
+.filter-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -533,279 +435,418 @@ const stats = computed(() => ({
   border: 1px solid var(--border);
 }
 
-.control-left {
+.filter-left {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.search-wrapper {
+.search-box {
   position: relative;
-  width: 320px;
+  display: flex;
+  align-items: center;
 }
 
-.search-icon {
+.search-box svg {
   position: absolute;
   left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
   color: var(--text-secondary);
+  pointer-events: none;
 }
 
 .search-input {
-  width: 100%;
+  width: 280px;
   padding: 8px 12px 8px 40px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   font-size: 14px;
-  outline: none;
-  transition: border-color 0.2s;
+  background: var(--surface);
+  color: var(--text-primary);
+  transition: all 0.2s;
 }
 
 .search-input:focus {
+  outline: none;
   border-color: var(--primary);
-}
-
-.filter-group {
-  display: flex;
-  gap: 12px;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
 }
 
 .filter-select {
-  width: 150px;
+  width: 140px;
 }
 
-.control-right {
+.filter-right {
   display: flex;
   gap: 12px;
 }
 
-/* Timeline */
-.alerts-timeline {
+/* Dual Panel Layout */
+.alerts-layout {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 24px;
+}
+
+/* Alert List Panel */
+.alert-list-panel {
   background: var(--surface);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
   border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
-.timeline-header {
+.panel-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px;
+  padding: 16px 20px;
   border-bottom: 1px solid var(--border);
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  background: #f8fafc;
 }
 
-.timeline-header h3 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.panel-header h3 {
   font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
 }
 
-.result-count {
+.panel-count {
   font-size: 13px;
   color: var(--text-secondary);
-  background: var(--primary);
-  color: #fff;
+  background: #e2e8f0;
   padding: 2px 10px;
-  border-radius: 99px;
+  border-radius: 12px;
 }
 
-.timeline-content {
-  padding: 20px;
+.alerts-list {
+  padding: 12px;
+  max-height: calc(100vh - 400px);
+  overflow-y: auto;
 }
 
-.timeline-item {
+.alert-item {
   display: flex;
-  gap: 16px;
-  margin-bottom: 20px;
-  position: relative;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  background: #fff;
 }
 
-.timeline-item:last-child .line-connector {
-  display: none;
+.alert-item:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateX(4px);
 }
 
-.timeline-line {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex-shrink: 0;
+.alert-item.alert-l1 {
+  border-left: 3px solid #ef4444;
 }
 
-.timeline-dot {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+.alert-item.alert-l2 {
+  border-left: 3px solid #f97316;
+}
+
+.alert-item.alert-l3 {
+  border-left: 3px solid #f59e0b;
+}
+
+.alert-item.alert-l4 {
+  border-left: 3px solid #3b82f6;
+}
+
+.alert-level-indicator {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  z-index: 1;
 }
 
-.timeline-item.alert-l1 .timeline-dot {
-  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+.alert-item.alert-l1 .alert-level-indicator {
+  background: #fee2e2;
   color: #dc2626;
-  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
 }
 
-.timeline-item.alert-l2 .timeline-dot {
-  background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
+.alert-item.alert-l2 .alert-level-indicator {
+  background: #ffedd5;
   color: #ea580c;
-  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.2);
 }
 
-.timeline-item.alert-l3 .timeline-dot {
-  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+.alert-item.alert-l3 .alert-level-indicator {
+  background: #fef3c7;
   color: #d97706;
-  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
 }
 
-.timeline-item.alert-l4 .timeline-dot {
-  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+.alert-item.alert-l4 .alert-level-indicator {
+  background: #dbeafe;
   color: #2563eb;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
 }
 
-.line-connector {
+.alert-info {
   flex: 1;
-  width: 2px;
-  background: linear-gradient(180deg, var(--border) 0%, transparent 100%);
-  margin-top: 8px;
+  min-width: 0;
 }
 
-/* Timeline Card */
-.timeline-card {
-  flex: 1;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--border);
-  transition: all 0.3s;
-  cursor: pointer;
-}
-
-.timeline-card:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  transform: translateX(4px);
-}
-
-.card-banner {
-  padding: 12px 16px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-}
-
-.card-banner-content {
+.alert-title-row {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-bottom: 6px;
 }
 
-.level-badge {
+.alert-level-badge {
   display: inline-block;
-  padding: 3px 10px;
-  border-radius: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
   font-size: 11px;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(4px);
+  color: #fff;
+  flex-shrink: 0;
 }
 
-.alert-type-tag {
-  font-size: 12px;
-  color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.5);
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-
-.card-body {
-  padding: 16px;
-}
-
-.card-title {
-  font-size: 16px;
+.alert-title {
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
-  margin: 0 0 8px 0;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.card-description {
-  font-size: 14px;
+.alert-description {
+  font-size: 13px;
   color: var(--text-secondary);
-  margin: 0 0 16px 0;
-  line-height: 1.6;
+  margin: 0 0 8px 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.card-meta {
+.alert-meta {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
+  gap: 12px;
 }
 
-.meta-left {
+.alert-time {
   display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-disabled);
+}
+
+/* Alert Stats Panel */
+.alert-stats-panel {
+  display: flex;
+  flex-direction: column;
   gap: 16px;
 }
 
-.meta-cage,
-.meta-time {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--text-secondary);
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
 }
 
-.meta-cage {
-  color: var(--primary);
+.alert-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid;
+}
+
+.alert-stat-card.l1 {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.alert-stat-card.l2 {
+  background: #fff7ed;
+  border-color: #fdba74;
+}
+
+.alert-stat-card.l3 {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+
+.alert-stat-card.l4 {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.alert-stat-card.l1 .stat-icon {
+  background: rgba(239, 68, 68, 0.15);
+  color: #dc2626;
+}
+
+.alert-stat-card.l2 .stat-icon {
+  background: rgba(249, 115, 22, 0.15);
+  color: #ea580c;
+}
+
+.alert-stat-card.l3 .stat-icon {
+  background: rgba(245, 158, 11, 0.15);
+  color: #d97706;
+}
+
+.alert-stat-card.l4 .stat-icon {
+  background: rgba(59, 130, 246, 0.15);
+  color: #2563eb;
+}
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* Level Distribution */
+.level-distribution {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.level-distribution h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 12px 0;
+}
+
+.distribution-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dist-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dist-bar-bg {
+  flex: 1;
+  height: 20px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.dist-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.dist-bar.l1 { background: linear-gradient(90deg, #ef4444, #dc2626); }
+.dist-bar.l2 { background: linear-gradient(90deg, #f97316, #ea580c); }
+.dist-bar.l3 { background: linear-gradient(90deg, #f59e0b, #d97706); }
+.dist-bar.l4 { background: linear-gradient(90deg, #3b82f6, #2563eb); }
+
+.dist-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  min-width: 60px;
+}
+
+/* Quick Actions */
+.quick-actions {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.quick-actions h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 12px 0;
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* Responsive */
+@media (max-width: 1200px) {
+  .alerts-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 768px) {
-  .header-content {
+  .hero-title {
     flex-direction: column;
-    text-align: center;
+    align-items: flex-start;
   }
 
-  .header-text h1 {
-    font-size: 24px;
-  }
-
-  .stats-section {
+  .hero-stats {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .control-panel {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-bar {
     flex-direction: column;
     gap: 12px;
   }
 
-  .control-left,
-  .control-right {
+  .filter-left {
     width: 100%;
   }
 
-  .search-wrapper {
+  .search-input {
     width: 100%;
-  }
-
-  .filter-group {
-    width: 100%;
-  }
-
-  .filter-select {
-    flex: 1;
   }
 }
 </style>

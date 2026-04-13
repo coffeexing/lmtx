@@ -14,7 +14,8 @@ import {
   Lightbulb,
   ClipboardCheck,
   Clock,
-  CheckCircle
+  CheckCircle,
+  Search
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -22,6 +23,7 @@ const dataStore = useDataStore()
 
 const filterType = ref('all')
 const filterPriority = ref('all')
+const searchQuery = ref('')
 
 const advices = computed(() => {
   return dataStore.advices.filter(advice => {
@@ -29,7 +31,10 @@ const advices = computed(() => {
     const matchPriority = filterPriority.value === 'all' ||
                           (filterPriority.value === 'high' && advice.priority <= 2) ||
                           (filterPriority.value === 'low' && advice.priority > 2)
-    return matchType && matchPriority
+    const matchSearch = !searchQuery.value ||
+                        advice.title.includes(searchQuery.value) ||
+                        advice.description.includes(searchQuery.value)
+    return matchType && matchPriority && matchSearch
   }).sort((a, b) => a.priority - b.priority)
 })
 
@@ -109,93 +114,38 @@ const typeDistribution = computed(() => {
 
 <template>
   <div class="advice-center">
-    <!-- Advice Hero Section -->
+    <!-- Ocean-style Hero Section -->
     <div class="advice-hero">
-      <div class="hero-decoration">
-        <div class="deco-icon deco-1">
-          <Lightbulb :size="32" />
-        </div>
-        <div class="deco-icon deco-2">
-          <ClipboardCheck :size="24" />
-        </div>
-        <div class="deco-icon deco-3">
-          <CheckCircle :size="28" />
-        </div>
+      <div class="hero-bg">
+        <div class="wave wave-1"></div>
+        <div class="wave wave-2"></div>
+        <div class="wave wave-3"></div>
       </div>
       <div class="hero-content">
-        <div class="hero-badge">
-          <Lightbulb :size="14" />
-          <span>智能养殖建议</span>
-        </div>
-        <h1 class="hero-title">养殖建议中心</h1>
-        <p class="hero-subtitle">Intelligent Aquaculture Advisory System</p>
-        <div class="hero-actions">
-          <router-link to="/advice/calculator">
-            <el-button type="primary" icon="Calculator">
-              参数计算工具
-            </el-button>
-          </router-link>
-          <router-link to="/advice/logs">
-            <el-button icon="Document">
-              操作记录
-            </el-button>
-          </router-link>
-        </div>
-      </div>
-      <div class="hero-stats">
-        <div class="hero-stat-card">
-          <div class="stat-icon total">
-            <ClipboardCheck :size="24" />
+        <div class="hero-title">
+          <Lightbulb :size="48" class="hero-icon" />
+          <div>
+            <h1>养殖建议中心</h1>
+            <p>Intelligent Aquaculture Advisory System</p>
           </div>
-          <div class="stat-info">
-            <span class="stat-value">{{ stats.total }}</span>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="stat-number">{{ stats.total }}</span>
             <span class="stat-label">建议总数</span>
           </div>
-        </div>
-        <div class="hero-stat-card highlight">
-          <div class="stat-icon high">
-            <AlertTriangle :size="24" />
-          </div>
-          <div class="stat-info">
-            <span class="stat-value">{{ stats.high }}</span>
+          <div class="hero-stat warning-high">
+            <span class="stat-number">{{ stats.high }}</span>
             <span class="stat-label">高优先级</span>
           </div>
-        </div>
-        <div class="hero-stat-card">
-          <div class="stat-icon pending">
-            <Clock :size="24" />
-          </div>
-          <div class="stat-info">
-            <span class="stat-value">{{ stats.pending }}</span>
+          <div class="hero-stat warning">
+            <span class="stat-number">{{ stats.pending }}</span>
             <span class="stat-label">待处理</span>
           </div>
-        </div>
-        <div class="hero-stat-card">
-          <div class="stat-icon active">
-            <CheckCircle :size="24" />
-          </div>
-          <div class="stat-info">
-            <span class="stat-value">{{ stats.active }}</span>
+          <div class="hero-stat success">
+            <span class="stat-number">{{ stats.active }}</span>
             <span class="stat-label">执行中</span>
           </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Type Distribution Bar -->
-    <div class="type-distribution">
-      <div class="distribution-title">
-        <TrendingUp :size="16" />
-        <span>建议类型分布</span>
-      </div>
-      <div class="distribution-bar">
-        <div
-          v-for="item in typeDistribution"
-          :key="item.type"
-          class="distribution-segment"
-          :style="{ width: (item.count / stats.total * 100) + '%', background: item.color }"
-        >
-          <span class="segment-label">{{ item.name }} ({{ item.count }})</span>
         </div>
       </div>
     </div>
@@ -203,81 +153,192 @@ const typeDistribution = computed(() => {
     <!-- Filter Bar -->
     <div class="filter-bar">
       <div class="filter-left">
-        <el-select
-          v-model="filterType"
-          placeholder="建议类型"
-          clearable
-          class="filter-select"
-        >
+        <div class="search-box">
+          <Search :size="18" />
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="搜索建议标题或描述..."
+            class="search-input"
+          />
+        </div>
+        <el-select v-model="filterType" placeholder="建议类型" clearable class="filter-select">
           <el-option label="全部" value="all" />
           <el-option v-for="type in adviceTypes" :key="type" :label="getTypeName(type)" :value="type" />
         </el-select>
-        <el-select
-          v-model="filterPriority"
-          placeholder="优先级"
-          clearable
-          class="filter-select"
-        >
+        <el-select v-model="filterPriority" placeholder="优先级" clearable class="filter-select">
           <el-option label="全部" value="all" />
           <el-option label="高优先级 (P1-P2)" value="high" />
           <el-option label="普通 (P3-P4)" value="low" />
         </el-select>
       </div>
       <div class="filter-right">
-        <span class="result-count">{{ advices.length }} 条建议</span>
+        <router-link to="/advice/calculator">
+          <el-button :icon="ClipboardCheck">计算工具</el-button>
+        </router-link>
+        <router-link to="/advice/logs">
+          <el-button :icon="Clock">操作记录</el-button>
+        </router-link>
       </div>
     </div>
 
-    <!-- Advice Timeline List -->
-    <div class="advice-timeline">
-      <div
-        v-for="advice in advices"
-        :key="advice.id"
-        :class="['timeline-item', `priority-${advice.priority}`]"
-        @click="navigateToDetail(advice.id)"
-      >
-        <div class="timeline-marker">
-          <div class="marker-dot" :style="{ background: getPriorityDot(advice.priority).color }">
-            <span>{{ getPriorityDot(advice.priority).label }}</span>
-          </div>
-          <div class="marker-line" :style="{ background: getTypeColor(advice.type) }"></div>
+    <!-- Advice Dual Panel Layout -->
+    <div class="advice-layout">
+      <!-- Left: Advice List -->
+      <div class="advice-list-panel">
+        <div class="panel-header">
+          <h3>养殖建议列表</h3>
+          <span class="panel-count">{{ advices.length }}条建议</span>
         </div>
-        <div class="timeline-card">
-          <div class="card-header">
-            <div class="type-badge" :style="{ background: getTypeColor(advice.type) }">
-              <component :is="getTypeIcon(advice.type)" :size="14" />
-              <span>{{ getTypeName(advice.type) }}</span>
+        <div class="advices-list">
+          <div
+            v-for="advice in advices"
+            :key="advice.id"
+            :class="['advice-item', `priority-${advice.priority}`]"
+            @click="navigateToDetail(advice.id)"
+          >
+            <div class="advice-priority">
+              <span>{{ getPriorityDot(advice.priority).label }}</span>
             </div>
-            <div class="card-meta">
-              <el-tag
-                :type="advice.status === 'pending' ? 'warning' : 'success'"
-                size="small"
-                effect="light"
-              >
-                {{ advice.status === 'pending' ? '待处理' : '执行中' }}
-              </el-tag>
-              <span class="create-date">
-                <Calendar :size="12" />
-                {{ new Date(advice.createdAt).toLocaleDateString('zh-CN') }}
-              </span>
+            <div class="advice-info">
+              <div class="advice-header-row">
+                <div class="advice-type-badge" :style="{ background: getTypeColor(advice.type) }">
+                  <component :is="getTypeIcon(advice.type)" :size="12" />
+                  <span>{{ getTypeName(advice.type) }}</span>
+                </div>
+                <el-tag
+                  :type="advice.status === 'pending' ? 'warning' : 'success'"
+                  size="small"
+                >
+                  {{ advice.status === 'pending' ? '待处理' : '执行中' }}
+                </el-tag>
+              </div>
+              <h4 class="advice-title">{{ advice.title }}</h4>
+              <p class="advice-description">{{ advice.description }}</p>
+              <div class="advice-meta">
+                <span class="advice-cage" v-if="advice.cageId">
+                  <Fish :size="12" />
+                  {{ dataStore.cages.find(c => c.id === advice.cageId)?.name || '相关网箱' }}
+                </span>
+                <span class="advice-date">
+                  <Calendar :size="12" />
+                  {{ new Date(advice.createdAt).toLocaleDateString('zh-CN') }}
+                </span>
+              </div>
             </div>
           </div>
-          <h3 class="card-title">{{ advice.title }}</h3>
-          <p class="card-description">{{ advice.description }}</p>
-          <div class="card-footer">
-            <div class="card-left">
-              <span class="cage-link" v-if="advice.cageId">
-                <Fish :size="14" />
-                {{ dataStore.cages.find(c => c.id === advice.cageId)?.name || '相关网箱' }}
-              </span>
-              <span class="validity" v-if="advice.validUntil">
-                <Clock :size="14" />
-                有效期至：{{ new Date(advice.validUntil).toLocaleDateString('zh-CN') }}
-              </span>
+        </div>
+      </div>
+
+      <!-- Right: Stats & Overview -->
+      <div class="advice-stats-panel">
+        <!-- Type Distribution -->
+        <div class="stats-card">
+          <h4>建议类型分布</h4>
+          <div class="distribution-bars">
+            <div
+              v-for="item in typeDistribution"
+              :key="item.type"
+              class="dist-item"
+            >
+              <div class="dist-info">
+                <component :is="getTypeIcon(item.type)" :size="14" />
+                <span class="dist-name">{{ item.name }}</span>
+              </div>
+              <div class="dist-bar-wrapper">
+                <div class="dist-bar-bg">
+                  <div
+                    class="dist-bar-fill"
+                    :style="{ width: (item.count / stats.total * 100) + '%', background: item.color }"
+                  ></div>
+                </div>
+                <span class="dist-count">{{ item.count }}</span>
+              </div>
             </div>
-            <el-button type="primary" size="small" @click.stop="navigateToDetail(advice.id)">
-              查看详情
-              <TrendingUp :size="14" />
+          </div>
+        </div>
+
+        <!-- Priority Overview -->
+        <div class="stats-card">
+          <h4>优先级概览</h4>
+          <div class="priority-grid">
+            <div class="priority-item p1">
+              <div class="priority-badge">P1</div>
+              <div class="priority-info">
+                <span class="priority-label">紧急</span>
+                <span class="priority-count">{{ advices.filter(a => a.priority === 1).length }}</span>
+              </div>
+            </div>
+            <div class="priority-item p2">
+              <div class="priority-badge">P2</div>
+              <div class="priority-info">
+                <span class="priority-label">高危</span>
+                <span class="priority-count">{{ advices.filter(a => a.priority === 2).length }}</span>
+              </div>
+            </div>
+            <div class="priority-item p3">
+              <div class="priority-badge">P3</div>
+              <div class="priority-info">
+                <span class="priority-label">普通</span>
+                <span class="priority-count">{{ advices.filter(a => a.priority === 3).length }}</span>
+              </div>
+            </div>
+            <div class="priority-item p4">
+              <div class="priority-badge">P4</div>
+              <div class="priority-info">
+                <span class="priority-label">低</span>
+                <span class="priority-count">{{ advices.filter(a => a.priority === 4).length }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Overview -->
+        <div class="stats-card">
+          <h4>执行状态</h4>
+          <div class="status-overview">
+            <div class="status-item pending">
+              <div class="status-indicator"></div>
+              <div class="status-info">
+                <span class="status-label">待处理</span>
+                <span class="status-count">{{ stats.pending }}</span>
+              </div>
+            </div>
+            <div class="status-item active">
+              <div class="status-indicator"></div>
+              <div class="status-info">
+                <span class="status-label">执行中</span>
+                <span class="status-count">{{ stats.active }}</span>
+              </div>
+            </div>
+            <div class="status-item completed">
+              <div class="status-indicator"></div>
+              <div class="status-info">
+                <span class="status-label">已完成</span>
+                <span class="status-count">{{ dataStore.advices.filter(a => a.status === 'completed').length }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="stats-card quick-actions">
+          <h4>快速操作</h4>
+          <div class="action-buttons">
+            <el-button
+              type="primary"
+              :icon="ClipboardCheck"
+              style="width: 100%"
+              @click="$router.push('/advice/calculator')"
+            >
+              参数计算工具
+            </el-button>
+            <el-button
+              type="success"
+              :icon="CheckCircle"
+              style="width: 100%"
+            >
+              批量接受建议
             </el-button>
           </div>
         </div>
@@ -292,248 +353,118 @@ const typeDistribution = computed(() => {
 <style scoped>
 .advice-center {
   padding: 0;
-  background: linear-gradient(180deg, #fef3c7 0%, #fffbeb 50%, #fff 100%);
+  background: linear-gradient(180deg, #fef3c7 0%, #fef9c3 50%, #fff 100%);
   min-height: calc(100vh - 120px);
 }
 
-/* Hero Section */
+/* Hero Section - Ocean Style */
 .advice-hero {
   position: relative;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
-  border-radius: var(--radius-lg);
-  padding: 0;
+  background: linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #fbbf24 100%);
+  border-radius: var(--radius-xl);
+  padding: 32px;
   margin-bottom: 24px;
   overflow: hidden;
-  box-shadow: 0 4px 20px rgba(217, 119, 6, 0.3);
+  color: #fff;
 }
 
-.hero-decoration {
+.hero-bg {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
   overflow: hidden;
 }
 
-.deco-icon {
+.wave {
   position: absolute;
-  color: rgba(255, 255, 255, 0.1);
-  animation: float-slow 8s ease-in-out infinite;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='rgba(255,255,255,0.1)' fill-opacity='1' d='M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E") repeat-x;
+  background-size: 1440px 320px;
+  animation: wave 15s linear infinite;
 }
 
-.deco-1 {
-  top: 15%;
-  right: 10%;
-  animation-delay: 0s;
-}
+.wave-1 { opacity: 0.3; animation-duration: 15s; }
+.wave-2 { opacity: 0.2; animation-duration: 20s; animation-delay: -5s; }
+.wave-3 { opacity: 0.15; animation-duration: 25s; animation-delay: -10s; }
 
-.deco-2 {
-  bottom: 30%;
-  left: 5%;
-  animation-delay: 3s;
-}
-
-.deco-3 {
-  top: 50%;
-  right: 25%;
-  animation-delay: 5s;
-}
-
-@keyframes float-slow {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-15px) rotate(10deg); }
+@keyframes wave {
+  0% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(-25px) translateY(-5px); }
+  100% { transform: translateX(0) translateY(0); }
 }
 
 .hero-content {
   position: relative;
   z-index: 1;
-  padding: 28px 32px;
-  color: #fff;
-}
-
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 14px;
-  background: rgba(255, 255, 255, 0.25);
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  backdrop-filter: blur(10px);
-  margin-bottom: 12px;
 }
 
 .hero-title {
-  font-size: 32px;
-  font-weight: 800;
-  margin: 0 0 4px 0;
-  letter-spacing: -0.5px;
-}
-
-.hero-subtitle {
-  font-size: 14px;
-  opacity: 0.9;
-  margin: 0 0 20px 0;
-}
-
-.hero-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.hero-actions :deep(.el-button) {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #fff;
-  backdrop-filter: blur(10px);
-}
-
-.hero-actions :deep(.el-button:hover) {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.hero-actions :deep(.el-button--primary) {
-  background: #fff;
-  color: #d97706;
-  border-color: #fff;
-}
-
-.hero-stats {
-  display: flex;
-  gap: 12px;
-  padding: 0 32px 24px;
-  position: relative;
-  z-index: 1;
-}
-
-.hero-stat-card {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 18px;
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: var(--radius-md);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  transition: all 0.2s;
-}
-
-.hero-stat-card:hover {
-  background: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
-}
-
-.hero-stat-card.highlight {
-  background: rgba(234, 88, 12, 0.3);
-  border-color: rgba(255, 255, 255, 0.4);
-}
-
-.stat-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.stat-icon.total {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.stat-icon.high {
-  background: rgba(234, 88, 12, 0.4);
-  color: #fff;
-}
-
-.stat-icon.pending {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fef08a;
-}
-
-.stat-icon.active {
-  background: rgba(16, 185, 129, 0.3);
-  color: #6ee7b7;
-}
-
-.stat-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: 800;
-  color: #fff;
-  line-height: 1;
-}
-
-.stat-label {
-  font-size: 12px;
-  opacity: 0.9;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-/* Type Distribution */
-.type-distribution {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 16px 20px;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--border);
   margin-bottom: 24px;
 }
 
-.distribution-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.hero-icon {
+  color: #fef08a;
+}
+
+.hero-title h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.hero-title p {
   font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
-  white-space: nowrap;
+  opacity: 0.8;
+  margin: 4px 0 0 0;
 }
 
-.distribution-title svg {
-  color: var(--primary);
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
 }
 
-.distribution-bar {
-  flex: 1;
+.hero-stat {
   display: flex;
-  height: 36px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-md);
-  overflow: hidden;
-  background: #f1f5f9;
+  backdrop-filter: blur(10px);
 }
 
-.distribution-segment {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-  cursor: pointer;
-  position: relative;
+.hero-stat.warning-high {
+  background: rgba(234, 88, 12, 0.25);
+  border: 1px solid rgba(234, 88, 12, 0.4);
 }
 
-.distribution-segment:hover {
-  filter: brightness(1.1);
+.hero-stat.warning {
+  background: rgba(245, 158, 11, 0.25);
+  border: 1px solid rgba(245, 158, 11, 0.4);
 }
 
-.segment-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding: 0 6px;
+.hero-stat.success {
+  background: rgba(16, 185, 129, 0.25);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.stat-number {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.stat-label {
+  font-size: 13px;
+  opacity: 0.9;
 }
 
 /* Filter Bar */
@@ -541,12 +472,12 @@ const typeDistribution = computed(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 20px;
+  margin-bottom: 24px;
   background: var(--surface);
+  padding: 16px 20px;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border);
-  margin-bottom: 24px;
 }
 
 .filter-left {
@@ -555,235 +486,410 @@ const typeDistribution = computed(() => {
   gap: 12px;
 }
 
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-box svg {
+  position: absolute;
+  left: 12px;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 280px;
+  padding: 8px 12px 8px 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--text-primary);
+  transition: all 0.2s;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.1);
+}
+
 .filter-select {
-  width: 180px;
+  width: 160px;
 }
 
 .filter-right {
   display: flex;
-  align-items: center;
   gap: 12px;
 }
 
-.result-count {
+/* Dual Panel Layout */
+.advice-layout {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 24px;
+}
+
+/* Advice List Panel */
+.advice-list-panel {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: #f8fafc;
+}
+
+.panel-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.panel-count {
   font-size: 13px;
   color: var(--text-secondary);
-  padding: 4px 12px;
-  background: linear-gradient(135deg, #fef3c7, #fde68a);
-  border-radius: 20px;
-  font-weight: 500;
-  border: 1px solid #fcd34d;
+  background: #e2e8f0;
+  padding: 2px 10px;
+  border-radius: 12px;
 }
 
-/* Timeline List */
-.advice-timeline {
+.advices-list {
+  padding: 12px;
+  max-height: calc(100vh - 400px);
+  overflow-y: auto;
+}
+
+.advice-item {
   display: flex;
-  flex-direction: column;
-  gap: 0;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  background: #fff;
 }
 
-.timeline-item {
-  display: flex;
-  gap: 0;
-  margin-bottom: 0;
-  animation: slide-in 0.3s ease-out;
+.advice-item:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateX(4px);
 }
 
-@keyframes slide-in {
-  from {
-    opacity: 0;
-    transform: translateX(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+.advice-item.priority-1 {
+  border-left: 3px solid #dc2626;
 }
 
-.timeline-item:hover .marker-line {
-  height: 100%;
+.advice-item.priority-2 {
+  border-left: 3px solid #ea580c;
 }
 
-.timeline-marker {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 20px;
-  margin-right: 0;
-  width: 52px;
-  flex-shrink: 0;
+.advice-item.priority-3 {
+  border-left: 3px solid #d97706;
 }
 
-.marker-dot {
+.advice-item.priority-4 {
+  border-left: 3px solid #2563eb;
+}
+
+.advice-priority {
   width: 36px;
   height: 36px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   font-size: 11px;
   font-weight: 800;
   color: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  z-index: 1;
-  border: 3px solid #fff;
 }
 
-.marker-line {
-  width: 2px;
-  height: 0;
-  flex: 1;
-  margin-top: 8px;
-  transition: height 0.3s ease;
-  min-height: 20px;
+.advice-item.priority-1 .advice-priority {
+  background: #dc2626;
 }
 
-.timeline-card {
-  flex: 1;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  padding: 18px 20px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--border);
-  cursor: pointer;
-  transition: all 0.2s;
-  position: relative;
+.advice-item.priority-2 .advice-priority {
+  background: #ea580c;
 }
 
-.timeline-card::before {
-  content: '';
-  position: absolute;
-  left: -8px;
-  top: 22px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--border);
-  transition: background 0.2s;
-}
-
-.timeline-item:hover .timeline-card::before {
+.advice-item.priority-3 .advice-priority {
   background: #d97706;
 }
 
-.timeline-card:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  transform: translateX(4px);
-  border-color: #fcd34d;
+.advice-item.priority-4 .advice-priority {
+  background: #2563eb;
 }
 
-.timeline-item.priority-1 .timeline-card {
-  border-left: 3px solid #dc2626;
+.advice-info {
+  flex: 1;
+  min-width: 0;
 }
 
-.timeline-item.priority-2 .timeline-card {
-  border-left: 3px solid #ea580c;
-}
-
-.timeline-item.priority-3 .timeline-card {
-  border-left: 3px solid #d97706;
-}
-
-.timeline-item.priority-4 .timeline-card {
-  border-left: 3px solid #2563eb;
-}
-
-.card-header {
+.advice-header-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 
-.type-badge {
+.advice-type-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 12px;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
   font-weight: 600;
   color: #fff;
 }
 
-.card-meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.advice-type-badge svg {
+  width: 12px;
+  height: 12px;
 }
 
-.create-date {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0 0 8px 0;
-  line-height: 1.4;
-}
-
-.card-description {
+.advice-title {
   font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 6px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.advice-description {
+  font-size: 13px;
   color: var(--text-secondary);
-  margin: 0 0 14px 0;
-  line-height: 1.6;
+  margin: 0 0 8px 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.card-footer {
+.advice-meta {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
+  gap: 12px;
 }
 
-.card-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.cage-link,
-.validity {
+.advice-cage,
+.advice-date {
   display: flex;
   align-items: center;
   gap: 4px;
+  font-size: 11px;
+  color: var(--text-disabled);
+}
+
+/* Advice Stats Panel */
+.advice-stats-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stats-card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.stats-card h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 12px 0;
+}
+
+/* Type Distribution */
+.distribution-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dist-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dist-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dist-info svg {
+  color: var(--text-secondary);
+}
+
+.dist-name {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.dist-bar-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dist-bar-bg {
+  flex: 1;
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.dist-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 0.3s ease;
+}
+
+.dist-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  min-width: 25px;
+  text-align: right;
+}
+
+/* Priority Grid */
+.priority-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.priority-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border-radius: var(--radius-sm);
+}
+
+.priority-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.priority-item.p1 .priority-badge { background: #dc2626; }
+.priority-item.p2 .priority-badge { background: #ea580c; }
+.priority-item.p3 .priority-badge { background: #d97706; }
+.priority-item.p4 .priority-badge { background: #2563eb; }
+
+.priority-info {
+  display: flex;
+  justify-content: space-between;
+  flex: 1;
+}
+
+.priority-label {
   font-size: 12px;
   color: var(--text-secondary);
 }
 
-.cage-link svg {
-  color: var(--primary);
+.priority-count {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Status Overview */
+.status-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border-radius: var(--radius-sm);
+}
+
+.status-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-item.pending .status-indicator { background: #f59e0b; }
+.status-item.active .status-indicator { background: #10b981; }
+.status-item.completed .status-indicator { background: #6b7280; }
+
+.status-info {
+  display: flex;
+  justify-content: space-between;
+  flex: 1;
+}
+
+.status-label {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.status-count {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* Quick Actions */
+.quick-actions .action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* Responsive */
+@media (max-width: 1200px) {
+  .advice-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 768px) {
-  .hero-stats {
-    flex-wrap: wrap;
-  }
-
-  .hero-stat-card {
-    flex: 1 1 calc(50% - 8px);
-  }
-
-  .type-distribution {
+  .hero-title {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .distribution-bar {
-    width: 100%;
+  .hero-stats {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .filter-bar {
@@ -792,13 +898,15 @@ const typeDistribution = computed(() => {
   }
 
   .filter-left {
-    flex-wrap: wrap;
+    width: 100%;
   }
 
-  .card-footer {
-    flex-direction: column;
-    gap: 10px;
-    align-items: flex-start;
+  .search-input {
+    width: 100%;
+  }
+
+  .priority-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>
