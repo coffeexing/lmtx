@@ -12,7 +12,8 @@ import {
   Filter,
   Anchor,
   Box,
-  Activity
+  Activity,
+  AlertTriangle
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -90,58 +91,37 @@ const stats = computed(() => ({
 
 <template>
   <div class="cage-list-overview">
-    <!-- Cage Farm Hero Section -->
+    <!-- Cage Farm Hero Section - Ocean Style -->
     <div class="cage-hero">
       <div class="hero-bg">
-        <div class="grid-overlay"></div>
-        <div class="floating-cage cage-1">
-          <Box :size="24" />
-        </div>
-        <div class="floating-cage cage-2">
-          <Anchor :size="20" />
-        </div>
-        <div class="floating-cage cage-3">
-          <Fish :size="18" />
-        </div>
+        <div class="wave wave-1"></div>
+        <div class="wave wave-2"></div>
+        <div class="wave wave-3"></div>
       </div>
       <div class="hero-content">
-        <div class="hero-badge">
-          <Activity :size="14" />
-          <span>实时监控中</span>
+        <div class="hero-title">
+          <Box :size="48" class="hero-icon" />
+          <div>
+            <h1>网箱状态监控</h1>
+            <p>Cage Status Monitoring System</p>
+          </div>
         </div>
-        <h1 class="hero-title">网箱状态监控</h1>
-        <p class="hero-subtitle">Cage Status Monitoring System</p>
         <div class="hero-stats">
           <div class="hero-stat">
-            <div class="hero-stat-icon"><Box :size="20" /></div>
-            <div class="hero-stat-info">
-              <span class="hero-stat-value">{{ stats.total }}</span>
-              <span class="hero-stat-label">网箱总数</span>
-            </div>
+            <span class="stat-number">{{ stats.total }}</span>
+            <span class="stat-label">网箱总数</span>
           </div>
-          <div class="hero-stat-divider"></div>
           <div class="hero-stat">
-            <div class="hero-stat-icon success"><Fish :size="20" /></div>
-            <div class="hero-stat-info">
-              <span class="hero-stat-value">{{ stats.normal }}</span>
-              <span class="hero-stat-label">正常运行</span>
-            </div>
+            <span class="stat-number">{{ stats.normal }}</span>
+            <span class="stat-label">正常运行</span>
           </div>
-          <div class="hero-stat-divider"></div>
-          <div class="hero-stat">
-            <div class="hero-stat-icon warning"><AlertTriangle :size="20" /></div>
-            <div class="hero-stat-info">
-              <span class="hero-stat-value">{{ stats.warning }}</span>
-              <span class="hero-stat-label">预警</span>
-            </div>
+          <div class="hero-stat warning">
+            <span class="stat-number">{{ stats.warning }}</span>
+            <span class="stat-label">预警</span>
           </div>
-          <div class="hero-stat-divider"></div>
-          <div class="hero-stat">
-            <div class="hero-stat-icon danger"><AlertTriangle :size="20" /></div>
-            <div class="hero-stat-info">
-              <span class="hero-stat-value">{{ stats.alert }}</span>
-              <span class="hero-stat-label">告警</span>
-            </div>
+          <div class="hero-stat danger">
+            <span class="stat-number">{{ stats.alert }}</span>
+            <span class="stat-label">告警</span>
           </div>
         </div>
       </div>
@@ -350,165 +330,109 @@ export default {
   min-height: calc(100vh - 120px);
 }
 
-/* Hero Section */
+/* Cage Hero Section - Ocean Style */
 .cage-hero {
   position: relative;
   background: linear-gradient(135deg, #059669 0%, #0891b2 50%, #0e7490 100%);
-  border-radius: var(--radius-lg);
-  padding: 0;
+  border-radius: var(--radius-xl);
+  padding: 32px;
   margin-bottom: 24px;
   overflow: hidden;
-  min-height: 200px;
-  box-shadow: 0 4px 20px rgba(5, 150, 105, 0.3);
+  color: #fff;
 }
 
 .hero-bg {
   position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(255, 255, 255, 0.03) 0px,
-    rgba(255, 255, 255, 0.03) 1px,
-    transparent 1px,
-    transparent 40px
-  ), repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.03) 0px,
-    rgba(255, 255, 255, 0.03) 1px,
-    transparent 1px,
-    transparent 40px
-  );
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
   overflow: hidden;
 }
 
-.grid-overlay {
+.wave {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='rgba(255,255,255,0.1)' fill-opacity='1' d='M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E") repeat-x;
+  background-size: 1440px 320px;
+  animation: wave 15s linear infinite;
 }
 
-.floating-cage {
-  position: absolute;
-  color: rgba(255, 255, 255, 0.15);
-  animation: float 6s ease-in-out infinite;
-}
+.wave-1 { opacity: 0.3; animation-duration: 15s; }
+.wave-2 { opacity: 0.2; animation-duration: 20s; animation-delay: -5s; }
+.wave-3 { opacity: 0.15; animation-duration: 25s; animation-delay: -10s; }
 
-.floating-cage.cage-1 {
-  top: 20%;
-  left: 10%;
-  animation-delay: 0s;
-}
-
-.floating-cage.cage-2 {
-  top: 60%;
-  right: 15%;
-  animation-delay: 2s;
-}
-
-.floating-cage.cage-3 {
-  bottom: 20%;
-  left: 20%;
-  animation-delay: 4s;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-10px) rotate(5deg); }
+@keyframes wave {
+  0% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(-25px) translateY(-5px); }
+  100% { transform: translateX(0) translateY(0); }
 }
 
 .hero-content {
   position: relative;
   z-index: 1;
-  padding: 24px 32px;
-  color: #fff;
-}
-
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 500;
-  backdrop-filter: blur(10px);
-  margin-bottom: 12px;
-  animation: pulse-badge 2s ease-in-out infinite;
-}
-
-@keyframes pulse-badge {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.8; }
 }
 
 .hero-title {
-  font-size: 32px;
-  font-weight: 700;
-  margin: 0 0 4px 0;
-  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
-.hero-subtitle {
+.hero-icon {
+  color: #6ee7b7;
+}
+
+.hero-title h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.hero-title p {
   font-size: 14px;
-  opacity: 0.85;
-  margin: 0 0 20px 0;
+  opacity: 0.8;
+  margin: 4px 0 0 0;
 }
 
 .hero-stats {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
 }
 
 .hero-stat {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 10px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
   backdrop-filter: blur(10px);
 }
 
-.hero-stat-icon {
-  color: rgba(255, 255, 255, 0.9);
+.hero-stat.warning {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
-.hero-stat-icon.success {
-  color: #4ade80;
+.hero-stat.danger {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
-.hero-stat-icon.warning {
-  color: #fbbf24;
-}
-
-.hero-stat-icon.danger {
-  color: #f87171;
-}
-
-.hero-stat-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.hero-stat-value {
-  font-size: 20px;
+.stat-number {
+  font-size: 32px;
   font-weight: 700;
-  line-height: 1;
 }
 
-.hero-stat-label {
-  font-size: 11px;
-  opacity: 0.85;
-}
-
-.hero-stat-divider {
-  width: 1px;
-  height: 32px;
-  background: rgba(255, 255, 255, 0.3);
-  margin: 0 4px;
+.stat-label {
+  font-size: 13px;
+  opacity: 0.8;
 }
 
 /* Filter Bar */
@@ -843,12 +767,12 @@ export default {
 /* Responsive */
 @media (max-width: 768px) {
   .hero-stats {
-    flex-wrap: wrap;
-    justify-content: center;
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .hero-stat-divider {
-    display: none;
+  .hero-title {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .filter-bar {
