@@ -5,6 +5,7 @@ import { useAppStore } from '@/stores/app'
 import {
   Monitor,
   Anchor,
+  Box,
   AlertTriangle,
   TrendingUp,
   Lightbulb,
@@ -18,7 +19,7 @@ const appStore = useAppStore()
 const menuItems = [
   { path: '/', name: '总览大屏', icon: Monitor, module: 'dashboard' },
   { path: '/ocean', name: '海洋环境监测', icon: Anchor, module: 'ocean' },
-  { path: '/cage', name: '网箱状态监控', icon: Anchor, module: 'cage' },
+  { path: '/cage', name: '网箱状态监控', icon: Box, module: 'cage' },
   { path: '/alert', name: '病害预警', icon: AlertTriangle, module: 'alert' },
   { path: '/growth', name: '生长趋势', icon: TrendingUp, module: 'growth' },
   { path: '/advice', name: '养殖建议', icon: Lightbulb, module: 'advice' }
@@ -38,7 +39,7 @@ function handleNavigate(path, module) {
     <aside :class="['sidebar', { collapsed: appStore.sidebarCollapsed }]">
       <div class="sidebar-header">
         <div class="logo">
-          <Anchor class="logo-icon" :size="28" />
+          <Box class="logo-icon" :size="28" />
           <span v-if="!appStore.sidebarCollapsed" class="logo-text">
             大连近海网箱养殖<br>智能监控平台
           </span>

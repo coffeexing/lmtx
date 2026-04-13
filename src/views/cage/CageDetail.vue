@@ -45,51 +45,79 @@ function initGrowthChart() {
 
   growthChart = echarts.init(chartDom)
 
+  // Cage growth chart - Area style with gradient fill (different from ocean monitor)
   const option = {
-    tooltip: { trigger: 'axis' },
-    legend: { data: ['体重 (g)', '水温 (℃)'] },
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+      borderColor: '#10b981',
+      textStyle: { color: '#1f2937' }
+    },
+    legend: {
+      data: ['体重增长', '目标生长曲线'],
+      bottom: 0,
+      itemWidth: 20,
+      itemHeight: 10
+    },
     grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '15%',
-      top: '10%',
+      left: '5%',
+      right: '8%',
+      bottom: '18%',
+      top: '12%',
       containLabel: true
     },
     xAxis: {
       type: 'category',
-      data: batch.growthData.map(d => d.date.slice(0, 7))
+      boundaryGap: false,
+      data: batch.growthData.map(d => d.date.slice(0, 7)),
+      axisLine: { lineStyle: { color: '#d1d5db' } },
+      axisTick: { show: false }
     },
-    yAxis: [
-      {
-        type: 'value',
-        name: '体重 (g)',
-        position: 'left',
-        axisLine: { show: true, lineStyle: { color: '#0ea5e9' } },
-        splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } }
-      },
-      {
-        type: 'value',
-        name: '水温 (℃)',
-        position: 'right',
-        axisLine: { show: true, lineStyle: { color: '#f59e0b' } },
-        splitLine: { show: false }
-      }
-    ],
+    yAxis: {
+      type: 'value',
+      name: '体重 (g)',
+      nameTextStyle: { color: '#6b7280', padding: [0, 0, 0, 0] },
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: '#f3f4f6', type: 'solid' } }
+    },
     series: [
       {
-        name: '体重 (g)',
+        name: '体重增长',
         type: 'line',
         smooth: true,
+        symbol: 'circle',
+        symbolSize: 8,
         data: batch.growthData.map(d => d.weight),
-        itemStyle: { color: '#0ea5e9' }
+        itemStyle: {
+          color: '#10b981',
+          shadowColor: 'rgba(16, 185, 129, 0.5)',
+          shadowBlur: 10
+        },
+        lineStyle: {
+          width: 4,
+          shadowColor: 'rgba(16, 185, 129, 0.3)',
+          shadowBlur: 10,
+          shadowOffsetY: 5
+        },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(16, 185, 129, 0.5)' },
+            { offset: 1, color: 'rgba(16, 185, 129, 0.05)' }
+          ])
+        }
       },
       {
-        name: '水温 (℃)',
+        name: '目标生长曲线',
         type: 'line',
         smooth: true,
-        yAxisIndex: 1,
-        data: batch.growthData.map(d => d.temp),
-        itemStyle: { color: '#f59e0b' }
+        symbol: 'none',
+        data: batch.growthData.map((d, i) => d.weight * (1 + i * 0.02)),
+        itemStyle: { color: '#f59e0b' },
+        lineStyle: {
+          width: 2,
+          type: 'dashed'
+        }
       }
     ]
   }
